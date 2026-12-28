@@ -1,12 +1,12 @@
 module
 
+public import AddCombi.LinearAlgebra.Dimension.Finrank
 public import APAP.Mathlib.Algebra.Module.AddChar
 public import APAP.Mathlib.Algebra.Module.ZMod
-public import APAP.Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
 public import Mathlib.Algebra.Field.ZMod
 
-import APAP.Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import AddCombi.LinearAlgebra.Dimension.Codim
 
 public section
 

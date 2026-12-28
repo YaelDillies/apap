@@ -39,6 +39,7 @@ lemma cft_apply (f : G → ℂ) (ψ : AddChar G ℂ) : cft f ψ = ⟪ψ, f⟫ₙ
   ext; simp [wInner_sub_right, cft_apply]
 
 @[simp] lemma cft_const (a : ℂ) (hψ : ψ ≠ 0) : cft (const G a) ψ = 0 := by
+  have := LinearMapClass.nnRat_of_ringHomClass (F := ℂ →+* ℂ)
   simp only [cft_apply, wInner_cWeight_eq_expect, inner_apply', const_apply, ← expect_mul,
     ← map_expect, expect_eq_zero_iff_ne_zero.2 hψ, map_zero, zero_mul]
 
@@ -48,6 +49,7 @@ lemma cft_apply (f : G → ℂ) (ψ : AddChar G ℂ) : cft f ψ = ⟪ψ, f⟫ₙ
 
 /-- **Parseval-Plancherel identity** for the discrete Fourier transform. -/
 @[simp] lemma wInner_one_cft (f g : G → ℂ) : ⟪cft f, cft g⟫_[ℂ] = ⟪f, g⟫ₙ_[ℂ] := by
+  have := LinearMapClass.nnRat_of_ringHomClass (F := ℂ →+* ℂ)
   classical
   unfold cft
   simp_rw [wInner_one_eq_sum, wInner_cWeight_eq_expect, inner_apply', map_expect, map_mul,
@@ -93,15 +95,18 @@ lemma cft_injective : Injective (cft : (G → ℂ) → AddChar G ℂ → ℂ) :=
   funext fun a ↦ (cft_inversion _ _).symm.trans <| by rw [h, cft_inversion]
 
 lemma cft_inv (ψ : AddChar G ℂ) (hf : IsSelfAdjoint f) : cft f ψ⁻¹ = conj (cft f ψ) := by
+  have := LinearMapClass.nnRat_of_ringHomClass (F := ℂ →+* ℂ)
   simp_rw [cft_apply, wInner_cWeight_eq_expect, inner_apply, map_expect, AddChar.inv_apply',
     map_mul, AddChar.inv_apply_eq_conj, Complex.conj_conj, (hf.apply _).conj_eq]
 
 @[simp]
 lemma cft_conj (f : G → ℂ) (ψ : AddChar G ℂ) : cft (conj f) ψ = conj (cft f ψ⁻¹) := by
+  have := LinearMapClass.nnRat_of_ringHomClass (F := ℂ →+* ℂ)
   simp only [cft_apply, wInner_cWeight_eq_expect, inner_apply, map_expect, map_mul, ← inv_apply',
     ← inv_apply_eq_conj, inv_inv, Pi.conj_apply]
 
 lemma cft_conjneg_apply (f : G → ℂ) (ψ : AddChar G ℂ) : cft (conjneg f) ψ = conj (cft f ψ) := by
+  have := LinearMapClass.nnRat_of_ringHomClass (F := ℂ →+* ℂ)
   simp only [cft_apply, wInner_cWeight_eq_expect, inner_apply, conjneg_apply, map_expect, map_mul,
     RCLike.conj_conj]
   refine Fintype.expect_equiv (Equiv.neg _) _ _ fun i ↦ ?_

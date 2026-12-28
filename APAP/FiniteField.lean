@@ -1,5 +1,6 @@
 module
 
+public import AddCombi.LinearAlgebra.Dimension.Finrank
 public import Mathlib.Combinatorics.Additive.AP.Three.Defs
 public import APAP.Prereqs.Convolution.Discrete.Defs
 public import APAP.Prereqs.LpNorm.Weighted
@@ -12,7 +13,6 @@ public import Mathlib.MeasureTheory.MeasurableSpace.Defs
 import AddCombi.Mathlib.Algebra.Order.GroupWithZero.Indicator
 import APAP.Mathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
 import APAP.Mathlib.Basic.Complex.Basic
-import APAP.Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import APAP.Physics.AlmostPeriodicity
 import APAP.Physics.DRC
 import APAP.Physics.Unbalancing
@@ -171,7 +171,7 @@ variable {q n : ℕ} [Module (ZMod q) G] {A₁ A₂ : Finset G} (S : Finset G) {
 public lemma ap_in_ff [DecidableEq G] (hq : q.Prime) (hα₀ : 0 < α) (hα₂ : α ≤ 2⁻¹)
     (hε₀ : 0 < ε) (hε₁ : ε ≤ 1) (hαA₁ : α ≤ A₁.dens) (hαA₂ : α ≤ A₂.dens) :
     ∃ (V : Submodule (ZMod q) G) (_ : DecidablePred (· ∈ V)),
-        ↑(finrank (ZMod q) G - finrank (ZMod q) V) ≤ 2 ^ 32 * 𝓛 α ^ 2 * 𝓛 (ε * α) ^ 2 * ε⁻¹ ^ 2 ∧
+        ↑(finrank (ZMod q) G - V.finrank) ≤ 2 ^ 32 * 𝓛 α ^ 2 * 𝓛 (ε * α) ^ 2 * ε⁻¹ ^ 2 ∧
           |∑ x ∈ S, (μ (Set.toFinset V) ∗ᵈ μ A₁ ∗ᵈ μ A₂) x - ∑ x ∈ S, (μ A₁ ∗ᵈ μ A₂) x| ≤ ε := by
   classical
   let : MeasurableSpace G := ⊤
@@ -183,7 +183,7 @@ public lemma ap_in_ff [DecidableEq G] (hq : q.Prime) (hα₀ : 0 < α) (hα₂ :
   have : 0 ≤ log (ε * α)⁻¹ := by bound
   obtain rfl | hS := S.eq_empty_or_nonempty
   · refine ⟨⊤, inferInstance, ?_, by simp [hε₀.le]⟩
-    simp only [finrank_top, tsub_self, CharP.cast_eq_zero, mul_inv_rev, inv_pow]
+    simp only [Submodule.finrank_top, tsub_self, CharP.cast_eq_zero, mul_inv_rev, inv_pow]
     positivity
   have hσA₁ : σ[A₁, univ] ≤ α⁻¹ := by grw [addConst_le_inv_dens, hαA₁, NNRat.cast_inv]
   let k : ℕ := ⌈𝓛 (ε * α / 4)⌉₊
@@ -226,7 +226,7 @@ public lemma ap_in_ff [DecidableEq G] (hq : q.Prime) (hα₀ : 0 < α) (hα₂ :
       _ = 2 ^ 19 * 𝓛 α ^ 2 * 𝓛 (ε * α) ^ 2 * ε⁻¹ ^ 2 := by ring_nf
     calc
       (↑(finrank (ZMod q) G - V.finrank) : ℝ)
-        ≤ ↑(finrank (ZMod q) G - W.finrank) := by gcongr; exact Submodule.finrank_mono hWV
+        ≤ ↑(finrank (ZMod q) G - W.finrank) := by gcongr
       _ ≤ #Δ' := by
         let : Fact q.Prime := ⟨hq⟩
         simpa [W] using AddChar.codim_iInf_ker_le_finsetCard (s := Δ')
@@ -322,7 +322,7 @@ public lemma ap_in_ff [DecidableEq G] (hq : q.Prime) (hα₀ : 0 < α) (hα₂ :
 lemma ap_in_ff' [DecidableEq G] (hq : q.Prime) (hα₀ : 0 < α) (hα₂ : α ≤ 2⁻¹)
     (hε₀ : 0 < ε) (hε₁ : ε ≤ 1) (hαA₁ : α ≤ A₁.dens) (hαA₂ : α ≤ A₂.dens) :
     ∃ (V : Submodule (ZMod q) G) (_ : DecidablePred (· ∈ V)),
-        ↑(finrank (ZMod q) G - finrank (ZMod q) V) ≤ 2 ^ 32 * 𝓛 α ^ 2 * 𝓛 (ε * α) ^ 2 * ε⁻¹ ^ 2 ∧
+        ↑(finrank (ZMod q) G - V.finrank) ≤ 2 ^ 32 * 𝓛 α ^ 2 * 𝓛 (ε * α) ^ 2 * ε⁻¹ ^ 2 ∧
           |∑ x ∈ S, (μ (Set.toFinset V) ∗ᵈ μ A₁ ○ᵈ μ A₂) x - ∑ x ∈ S, (μ A₁ ○ᵈ μ A₂) x| ≤ ε := by
   simpa [← conjneg_mu] using ap_in_ff S hq (A₂ := -A₂) hα₀ hα₂ hε₀ hε₁ hαA₁ (by simpa)
 
@@ -333,14 +333,14 @@ public lemma di_in_ff [DecidableEq G] [MeasurableSpace G] [DiscreteMeasurableSpa
     (hε₀ : 0 < ε) (hε₁ : ε < 1) (hγC : γ ≤ C.dens) (hγ : 0 < γ)
     (hAC : ε ≤ |card G * ⟪μ_[ℝ] A ∗ᵈ μ A, μ C⟫_[ℝ] - 1|) :
     ∃ (V : Submodule (ZMod q) G) (_ : DecidablePred (· ∈ V)),
-        ↑(finrank (ZMod q) G - finrank (ZMod q) V) ≤
+        ↑(finrank (ZMod q) G - V.finrank) ≤
             2 ^ 128 * 𝓛 A.dens ^ 4 * 𝓛 γ ^ 4 / ε ^ 12 ∧
           (1 + ε / 32) * A.dens ≤ ‖𝟭_[(A : Set G), ℝ] ∗ᵈ μ (Set.toFinset V)‖_[∞] := by
   have hγ₁ : γ ≤ 1 := hγC.trans (by norm_cast; exact dens_le_one)
   obtain rfl | hA₀ := A.eq_empty_or_nonempty
   · refine ⟨⊤, Classical.decPred _, ?_, by simp⟩
-    simp only [finrank_top, tsub_self, CharP.cast_eq_zero, dens_empty, NNRat.cast_zero, inv_zero,
-      log_zero, add_zero, one_pow, mul_one]
+    simp only [Submodule.finrank_top, tsub_self, CharP.cast_eq_zero, dens_empty, NNRat.cast_zero,
+      inv_zero, log_zero, add_zero, one_pow, mul_one]
     positivity
   have hε₁' : 1 ≤ ε⁻¹ := (one_le_inv₀ hε₀).2 hε₁.le
   let α : ℝ := A.dens
@@ -417,7 +417,7 @@ public lemma di_in_ff [DecidableEq G] [MeasurableSpace G] [DiscreteMeasurableSpa
       _ = card G • ((1 - ε / 16) * ‖μ_[ℝ] A ○ᵈ μ A‖_[q', μ univ]) := mul_smul_comm ..
       _ ≤ card G • (μ A ○ᵈ μ A) x := by gcongr
   obtain ⟨V, _, hVdim, hV⟩ : ∃ (V : Submodule (ZMod q) G) (_ : DecidablePred (· ∈ V)),
-    ↑(finrank (ZMod q) G - finrank (ZMod q) V) ≤
+    ↑(finrank (ZMod q) G - V.finrank) ≤
         2 ^ 32 * 𝓛 (4⁻¹ * α ^ (2 * q')) ^ 2 * 𝓛 (ε / 32 * (4⁻¹ * α ^ (2 * q'))) ^ 2 * (ε / 32)⁻¹ ^ 2
           ∧ |∑ x ∈ s', (μ (Set.toFinset V) ∗ᵈ μ A₁ ○ᵈ μ A₂) x -
             ∑ x ∈ s', (μ A₁ ○ᵈ μ A₂) x| ≤ ε / 32 :=
@@ -440,7 +440,7 @@ public lemma di_in_ff [DecidableEq G] [MeasurableSpace G] [DiscreteMeasurableSpa
       _ = ∑ x ∈ s', (μ (Set.toFinset V) ∗ᵈ μ A₁ ○ᵈ μ A₂) x := by ring
   refine ⟨V, inferInstance, ?_, ?_⟩
   · calc
-      ↑(finrank (ZMod q) G - finrank (ZMod q) V)
+      ↑(finrank (ZMod q) G - V.finrank)
         ≤ 2 ^ 32 * 𝓛 (4⁻¹ * α ^ (2 * q')) ^ 2 *
           𝓛 (ε / 32 * (4⁻¹ * α ^ (2 * q'))) ^ 2 * (ε / 32)⁻¹ ^ 2 := hVdim
       _ ≤ 2 ^ 32 * (8 * q' * 𝓛 α) ^ 2 *
@@ -491,8 +491,8 @@ public lemma di_in_ff [DecidableEq G] [MeasurableSpace G] [DiscreteMeasurableSpa
         rw [← wInner_one_dddconv_eq_ddconv_wInner_one, dddconv_right_comm,
           ddconv_dddconv_right_comm (μ A), wInner_one_dddconv_eq_ddconv_wInner_one,
           ← dddconv_wInner_one_eq_wInner_one_ddconv, ← conj_wInner_symm]
-        simp only [nsmul_eq_mul, mul_assoc, wInner_one_eq_sum, inner_apply, conj_trivial, map_sum,
-          smul_sum]
+        simp only [nsmul_eq_mul, mul_assoc, wInner_one_eq_sum, RCLike.inner_apply', conj_trivial,
+          map_sum, smul_sum]
       _ ≤ card G • (‖μ_[ℝ] (Set.toFinset V) ∗ᵈ μ A‖_[∞] * ‖μ_[ℝ] A ∗ᵈ μ A₂ ○ᵈ μ A₁‖_[1]) := by
         gcongr; exact wInner_one_le_dLpNorm_mul_dLpNorm _ _
       _ = _ := by
@@ -574,13 +574,13 @@ public theorem ff (hq₃ : 3 ≤ q) (hq : q.Prime) (hA₀ : A.Nonempty) (hA : Th
       fun h ↦ ?_⟩
     · calc
         n ≤ finrank (ZMod q) V + 2 ^ 140 * i * 𝓛 α ^ 8 := hV
-        _ ≤ finrank (ZMod q) V' + ↑(finrank (ZMod q) V - finrank (ZMod q) V') +
+        _ ≤ V'.finrank + ↑(finrank (ZMod q) V - V'.finrank) +
             2 ^ 140 * i * 𝓛 α ^ 8 := by gcongr; norm_cast; exact le_add_tsub
-        _ ≤ finrank (ZMod q) V' + 2 ^ 128 * 𝓛 B.dens ^ 4 * 𝓛 α ^ 4 / 2⁻¹ ^ 12 +
+        _ ≤ V'.finrank + 2 ^ 128 * 𝓛 B.dens ^ 4 * 𝓛 α ^ 4 / 2⁻¹ ^ 12 +
             2 ^ 140 * i * 𝓛 α ^ 8 := by gcongr
-        _ ≤ finrank (ZMod q) V' + 2 ^ 128 * 𝓛 α ^ 4 * 𝓛 α ^ 4 / 2⁻¹ ^ 12 +
+        _ ≤ V'.finrank + 2 ^ 128 * 𝓛 α ^ 4 * 𝓛 α ^ 4 / 2⁻¹ ^ 12 +
             2 ^ 140 * i * 𝓛 α ^ 8 := by have := hα₀.trans_le hαβ; gcongr
-        _ = _ := by push_cast; ring
+        _ = _ := by rw [Submodule.finrank_eq_moduleFinrank]; push_cast; ring
     · exact .of_image .subtypeVal Set.injOn_subtypeVal (Set.subset_univ _)
         (hB.vadd_set (a := -x) |>.mono <| by simp [B'])
     · calc
