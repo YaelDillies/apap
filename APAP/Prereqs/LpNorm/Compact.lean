@@ -389,8 +389,8 @@ lemma cLpNorm_translate [NormedAddCommGroup E] (a : G) (f : G → E) : ‖τ a f
   · simp only [cLpNorm_exponent_top_eq_essSup, ENNReal.none_eq_top, translate_apply]
     exact (Equiv.subRight _).iSup_congr fun _ ↦ rfl
   obtain rfl | hp := eq_or_ne p 0
-  · simp only [cLpNorm_exponent_zero, ENNReal.some_eq_coe, ENNReal.coe_zero]
-  · simp only [cLpNorm_eq_expect_norm hp, ENNReal.some_eq_coe, translate_apply]
+  · simp only [cLpNorm_exponent_zero, ENNReal.optionSome_eq_ofNNReal, ENNReal.coe_zero]
+  · simp only [cLpNorm_eq_expect_norm hp, ENNReal.optionSome_eq_ofNNReal, translate_apply]
     congr 1
     exact Fintype.expect_equiv (Equiv.subRight _) _ _ fun _ ↦ rfl
 
@@ -401,8 +401,8 @@ lemma cLpNorm_translate [NormedAddCommGroup E] (a : G) (f : G → E) : ‖τ a f
   · simp only [cLpNorm_exponent_top_eq_essSup, ENNReal.none_eq_top]
     exact (Equiv.neg _).iSup_congr fun _ ↦ rfl
   obtain rfl | hp := eq_or_ne p 0
-  · simp only [cLpNorm_exponent_zero, ENNReal.some_eq_coe, ENNReal.coe_zero]
-  · simp only [cLpNorm_eq_expect_norm hp, ENNReal.some_eq_coe]
+  · simp only [cLpNorm_exponent_zero, ENNReal.optionSome_eq_ofNNReal, ENNReal.coe_zero]
+  · simp only [cLpNorm_eq_expect_norm hp, ENNReal.optionSome_eq_ofNNReal]
     congr 1
     exact Fintype.expect_equiv (Equiv.neg _) _ _ fun _ ↦ rfl
 
